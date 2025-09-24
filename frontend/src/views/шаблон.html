@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Математичне змагання</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: white;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffeb3b;
+            margin-bottom: 10px;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .team-area {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-area.team-1 {
+            border-left: 5px solid #4fc3f7;
+            box-shadow: 0 0 30px rgba(79, 195, 247, 0.3);
+        }
+
+        .team-area.team-2 {
+            border-left: 5px solid #ff7043;
+            box-shadow: 0 0 30px rgba(255, 112, 67, 0.3);
+        }
+
+        .team-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .team-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .team-1 .team-name {
+            color: #4fc3f7;
+        }
+
+        .team-2 .team-name {
+            color: #ff7043;
+        }
+
+        .score {
+            font-size: 1.3rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-fill {
+            height: 100%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-1 .progress-fill {
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6);
+            box-shadow: 0 0 20px rgba(79, 195, 247, 0.5);
+        }
+
+        .team-2 .progress-fill {
+            background: linear-gradient(45deg, #ff7043, #ff5722);
+            box-shadow: 0 0 20px rgba(255, 112, 67, 0.5);
+        }
+
+        .progress-fill::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            z-index: 2;
+        }
+
+        .task-container {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .task-question {
+            font-size: 1.4rem;
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .answer-input {
+            width: 200px;
+            padding: 12px 20px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 25px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .answer-input:focus {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .submit-btn {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .team-1 .submit-btn {
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6);
+            color: white;
+        }
+
+        .team-2 .submit-btn {
+            background: linear-gradient(45deg, #ff7043, #ff5722);
+            color: white;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .waiting-message {
+            font-size: 1.2rem;
+            text-align: center;
+            color: #ffeb3b;
+            font-style: italic;
+        }
+
+        .start-section {
+            text-align: center;
+            padding: 40px;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .start-btn {
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #4caf50, #8bc34a);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 8px 30px rgba(76, 175, 80, 0.4);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(76, 175, 80, 0.6);
+        }
+
+        .start-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .victory-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            background: rgba(255, 215, 0, 0.9);
+            color: #333;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.8);
+            z-index: 1000;
+            display: none;
+            animation: victoryPulse 2s infinite;
+        }
+
+        @keyframes victoryPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        .feedback {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: #4caf50;
+            color: white;
+        }
+
+        .feedback.incorrect {
+            background: #f44336;
+            color: white;
+        }
+
+        .feedback.show {
+            opacity: 1;
+            animation: feedbackSlide 2s ease-out;
+        }
+
+        @keyframes feedbackSlide {
+            0% { transform: translateX(100px); }
+            20% { transform: translateX(0); }
+            80% { transform: translateX(0); }
+            100% { transform: translateX(100px); opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .team-area {
+                padding: 20px;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧮 Математичне змагання</h1>
+        <div class="timer">⏱️ Час: <span id="timer">15:00</span></div>
+        <div>Перший до 100% - переможець!</div>
+    </div>
+
+    <div class="main-content">
+        <!-- Команда 1 -->
+        <div class="team-area team-1">
+            <div class="team-header">
+                <div class="team-name">🔵 Команда 1</div>
+                <div class="score">Рахунок: <span id="score-1">0</span></div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-fill" id="progress-1" style="width: 0%"></div>
+                <div class="progress-text">Прогрес: <span id="progress-text-1">0%</span></div>
+            </div>
+            
+            <div class="task-container">
+                <div id="task-1" class="waiting-message">Натисніть "Розпочати гру" щоб почати!</div>
+                <div id="answer-section-1" class="hidden">
+                    <input type="number" id="answer-1" class="answer-input" placeholder="Ваша відповідь">
+                    <br>
+                    <button id="submit-1" class="submit-btn">Відправити</button>
+                </div>
+            </div>
+            
+            <div id="feedback-1" class="feedback"></div>
+        </div>
+
+        <!-- Команда 2 -->
+        <div class="team-area team-2">
+            <div class="team-header">
+                <div class="team-name">🔴 Команда 2</div>
+                <div class="score">Рахунок: <span id="score-2">0</span></div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-fill" id="progress-2" style="width: 0%"></div>
+                <div class="progress-text">Прогрес: <span id="progress-text-2">0%</span></div>
+            </div>
+            
+            <div class="task-container">
+                <div id="task-2" class="waiting-message">Натисніть "Розпочати гру" щоб почати!</div>
+                <div id="answer-section-2" class="hidden">
+                    <input type="number" id="answer-2" class="answer-input" placeholder="Ваша відповідь">
+                    <br>
+                    <button id="submit-2" class="submit-btn">Відправити</button>
+                </div>
+            </div>
+            
+            <div id="feedback-2" class="feedback"></div>
+        </div>
+    </div>
+
+    <div class="start-section">
+        <button id="start-btn" class="start-btn">🚀 Розпочати гру</button>
+    </div>
+
+    <div id="victory-message" class="victory-message"></div>
+
+    <script>
+        // Глобальні змінні
+        let gameState = {
+            isActive: false,
+            teams: [
+                { id: 1, score: 0, progress: 0, currentTask: null, correctAnswer: null },
+                { id: 2, score: 0, progress: 0, currentTask: null, correctAnswer: null }
+            ],
+            timer: 900, // 15 хвилин
+            timerInterval: null
+        };
+
+        // Приклади завдань (пізніше замінити на базу даних)
+        const taskDatabase = [
+            { question: "15 + 23 = ?", answer: 38, difficulty: 1 },
+            { question: "45 - 17 = ?", answer: 28, difficulty: 1 },
+            { question: "8 × 7 = ?", answer: 56, difficulty: 2 },
+            { question: "144 ÷ 12 = ?", answer: 12, difficulty: 2 },
+            { question: "√64 = ?", answer: 8, difficulty: 3 },
+            { question: "2³ + 3² = ?", answer: 17, difficulty: 3 },
+            { question: "Розв'яжи: 2x + 5 = 15", answer: 5, difficulty: 3 },
+            { question: "25% від 80 = ?", answer: 20, difficulty: 2 }
+        ];
+
+        // Функції гри
+        function startGame() {
+            gameState.isActive = true;
+            document.getElementById('start-btn').style.display = 'none';
+            
+            // Генеруємо завдання для обох команд
+            generateTask(1);
+            generateTask(2);
+            
+            // Показуємо поля для відповідей
+            document.getElementById('answer-section-1').classList.remove('hidden');
+            document.getElementById('answer-section-2').classList.remove('hidden');
+            
+            // Запускаємо таймер
+            startTimer();
+            
+            // Фокус на перше поле
+            document.getElementById('answer-1').focus();
+        }
+
+        function generateTask(teamId) {
+            const randomTask = taskDatabase[Math.floor(Math.random() * taskDatabase.length)];
+            const team = gameState.teams[teamId - 1];
+            
+            team.currentTask = randomTask.question;
+            team.correctAnswer = randomTask.answer;
+            
+            document.getElementById(`task-${teamId}`).innerHTML = `
+                <div class="task-question">${randomTask.question}</div>
+            `;
+        }
+
+        function submitAnswer(teamId) {
+            if (!gameState.isActive) return;
+            
+            const userAnswer = parseInt(document.getElementById(`answer-${teamId}`).value);
+            const team = gameState.teams[teamId - 1];
+            const isCorrect = userAnswer === team.correctAnswer;
+            
+            // Показуємо зворотний зв'язок
+            showFeedback(teamId, isCorrect);
+            
+            if (isCorrect) {
+                // Правильна відповідь
+                team.score += 10;
+                team.progress += 15; // +15% прогресу
+                if (team.progress > 100) team.progress = 100;
+            } else {
+                // Неправильна відповідь
+                if (team.progress > 0) {
+                    team.progress -= 5; // -5% прогресу
+                    if (team.progress < 0) team.progress = 0;
+                }
+            }
+            
+            // Оновлюємо відображення
+            updateDisplay(teamId);
+            
+            // Перевіряємо перемогу
+            if (team.progress >= 100) {
+                endGame(teamId);
+                return;
+            }
+            
+            // Генеруємо нове завдання
+            generateTask(teamId);
+            
+            // Очищуємо поле вводу
+            document.getElementById(`answer-${teamId}`).value = '';
+        }
+
+        function showFeedback(teamId, isCorrect) {
+            const feedback = document.getElementById(`feedback-${teamId}`);
+            feedback.textContent = isCorrect ? '✓ Правильно!' : '✗ Неправильно';
+            feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'} show`;
+            
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 2000);
+        }
+
+        function updateDisplay(teamId) {
+            const team = gameState.teams[teamId - 1];
+            document.getElementById(`score-${teamId}`).textContent = team.score;
+            document.getElementById(`progress-${teamId}`).style.width = team.progress + '%';
+            document.getElementById(`progress-text-${teamId}`).textContent = Math.round(team.progress) + '%';
+        }
+
+        function endGame(winnerTeamId) {
+            gameState.isActive = false;
+            clearInterval(gameState.timerInterval);
+            
+            const victoryMessage = document.getElementById('victory-message');
+            victoryMessage.innerHTML = `
+                🏆 Перемогла ${winnerTeamId === 1 ? '🔵 Команда 1' : '🔴 Команда 2'}! 🏆<br>
+                <div style="font-size: 1.5rem; margin-top: 15px;">
+                    Вітаємо з перемогою!
+                </div>
+            `;
+            victoryMessage.style.display = 'block';
+            
+            // Приховуємо поля для відповідей
+            document.getElementById('answer-section-1').classList.add('hidden');
+            document.getElementById('answer-section-2').classList.add('hidden');
+        }
+
+        function startTimer() {
+            gameState.timerInterval = setInterval(() => {
+                gameState.timer--;
+                const minutes = Math.floor(gameState.timer / 60);
+                const seconds = gameState.timer % 60;
+                document.getElementById('timer').textContent = 
+                    `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (gameState.timer <= 0) {
+                    endGame(0); // Нічия через закінчення часу
+                }
+            }, 1000);
+        }
+
+        // Обробники подій
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('submit-1').addEventListener('click', () => submitAnswer(1));
+        document.getElementById('submit-2').addEventListener('click', () => submitAnswer(2));
+
+        // Обробка Enter для відправки відповіді
+        document.getElementById('answer-1').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') submitAnswer(1);
+        });
+        document.getElementById('answer-2').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') submitAnswer(2);
+        });
+
+        // Ініціалізація
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDisplay(1);
+            updateDisplay(2);
+        });
+    </script>
+</body>
+</html>

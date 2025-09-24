@@ -1,0 +1,18 @@
+{
+  // Вказуємо, що аналізувати потрібно папку 'bakend'
+  "include": ["bakend"],
+
+  // Вказуємо, що 'bakend' є коренем проєкту для правильного пошуку імпортів
+  "executionEnvironments": [
+    {
+      "root": "bakend"
+    }
+  ],
+
+  // Явно вказуємо шлях до віртуального середовища
+  "venvPath": "d:/project/JS/mash_play/bakend",
+  "venv": ".venv",
+
+  // Встановлюємо рівень повідомлення для відсутніх імпортів на 'помилка'
+  "reportMissingImports": "error"
+}

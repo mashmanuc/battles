@@ -1,0 +1,144 @@
+<template>
+  <div class="team-area" :class="`team-${teamData.id}`">
+    <div class="team-header">
+      <div class="team-name">{{ teamData.name }}</div>
+      <div class="score">Рахунок: <span>{{ teamData.score }}</span></div>
+    </div>
+
+    <div class="progress-container">
+      <div class="progress-fill" :style="{ width: teamData.progress + '%' }"></div>
+      <div class="progress-text">Прогрес: <span>{{ Math.round(teamData.progress) }}%</span></div>
+    </div>
+
+    <div class="task-container">
+      <template v-if="task">
+        <div class="task-question" v-html="task.question_text.join('<br>')"></div>
+        
+        <div class="answer-options">
+          <div v-for="(option, index) in task.answer_options" :key="index" class="answer-option">
+            <input type="radio" :id="`team${teamData.id}-opt${index}`" :name="`team${teamData.id}-answer`" :value="index" v-model="selectedAnswer">
+            <label :for="`team${teamData.id}-opt${index}`" v-html="option.text.join('')"></label>
+          </div>
+        </div>
+
+        <button class="submit-btn" @click="submit">Відправити</button>
+
+      </template>
+      <template v-else>
+        <div class="waiting-message">Очікування завдання...</div>
+      </template>
+    </div>
+
+    <div class="feedback" :class="{ show: feedback.show, correct: feedback.isCorrect, incorrect: !feedback.isCorrect }">
+      {{ feedback.text }}
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, watch } from 'vue';
+
+const props = defineProps({
+  teamData: { type: Object, required: true },
+  task: { type: Object, default: null }
+});
+
+const emit = defineEmits(['answer-submitted']);
+
+const selectedAnswer = ref(null);
+const feedback = reactive({ show: false, text: '', isCorrect: false });
+
+function submit() {
+  if (selectedAnswer.value === null) {
+    alert('Будь ласка, оберіть варіант відповіді!');
+    return;
+  }
+  
+  // Повідомляємо батька про відповідь
+  emit('answer-submitted', { teamId: props.teamData.id, answer: selectedAnswer.value });
+
+  // Миттєвий фідбек для користувача
+  const isCorrect = parseInt(selectedAnswer.value, 10) === props.task.correct_answer_indices[0];
+  showFeedback(isCorrect);
+}
+
+function showFeedback(isCorrect) {
+  feedback.isCorrect = isCorrect;
+  feedback.text = isCorrect ? '✓ Правильно!' : '✗ Неправильно';
+  feedback.show = true;
+  setTimeout(() => {
+    feedback.show = false;
+  }, 2000);
+}
+
+// Коли приходить нове завдання (змінюється prop 'task'), скидаємо обрану відповідь
+watch(() => props.task, () => {
+  selectedAnswer.value = null;
+});
+
+</script>
+
+<style scoped>
+/* ... (всі стилі з попередньої версії) ... */
+.team-area { flex: 1; background: rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 30px; backdrop-filter: blur(10px); border: 2px solid rgba(255, 255, 255, 0.2); transition: all 0.3s ease; position: relative; overflow: hidden; }
+.team-area.team-1 { border-left: 5px solid #4fc3f7; box-shadow: 0 0 30px rgba(79, 195, 247, 0.3); }
+.team-area.team-2 { border-left: 5px solid #ff7043; box-shadow: 0 0 30px rgba(255, 112, 67, 0.3); }
+.team-header { text-align: center; margin-bottom: 20px; }
+.team-name { font-size: 1.8rem; font-weight: bold; margin-bottom: 10px; }
+.team-1 .team-name { color: #4fc3f7; }
+.team-2 .team-name { color: #ff7043; }
+.score { font-size: 1.3rem; background: rgba(255, 255, 255, 0.2); padding: 8px 16px; border-radius: 15px; display: inline-block; }
+.progress-container { margin: 20px 0; height: 80px; background: rgba(255, 255, 255, 0.1); border-radius: 40px; position: relative; overflow: hidden; border: 2px solid rgba(255, 255, 255, 0.2); }
+.progress-fill { height: 100%; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 40px; position: relative; overflow: hidden; }
+.team-1 .progress-fill { background: linear-gradient(45deg, #4fc3f7, #29b6f6); box-shadow: 0 0 20px rgba(79, 195, 247, 0.5); }
+.team-2 .progress-fill { background: linear-gradient(45deg, #ff7043, #ff5722); box-shadow: 0 0 20px rgba(255, 112, 67, 0.5); }
+.progress-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: bold; font-size: 1.2rem; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); z-index: 2; }
+.task-container { background: rgba(255, 255, 255, 0.15); border-radius: 15px; padding: 25px; margin: 20px 0; min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px solid rgba(255, 255, 255, 0.2); }
+.task-question {
+  font-size: 1.4rem;
+  text-align: center;
+  margin-bottom: 20px;
+  line-height: 1.6;
+  font-weight: 500;
+  overflow-wrap: break-word; /* Дозволяємо перенос слів */
+  white-space: normal; /* Гарантуємо перенос */
+  word-break: break-word; /* Для сумісності */
+}
+.submit-btn { padding: 12px 30px; font-size: 1.1rem; font-weight: bold; border: none; border-radius: 25px; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; margin-top: 20px; }
+.team-1 .submit-btn { background: linear-gradient(45deg, #4fc3f7, #29b6f6); color: white; }
+.team-2 .submit-btn { background: linear-gradient(45deg, #ff7043, #ff5722); color: white; }
+.submit-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3); }
+.submit-btn:active { transform: translateY(0); }
+.feedback { position: absolute; top: 10px; right: 10px; padding: 8px 15px; border-radius: 15px; font-weight: bold; opacity: 0; transition: all 0.3s ease; }
+.feedback.correct { background: #4caf50; color: white; }
+.feedback.incorrect { background: #f44336; color: white; }
+.feedback.show { opacity: 1; animation: feedbackSlide 2s ease-out; }
+@keyframes feedbackSlide { 0% { transform: translateX(100px); } 20% { transform: translateX(0); } 80% { transform: translateX(0); } 100% { transform: translateX(100px); opacity: 0; } }
+
+.answer-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  align-items: flex-start;
+}
+
+.answer-option {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 10px 15px;
+  border-radius: 10px;
+  width: 100%;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.answer-option label {
+  overflow-wrap: break-word;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.answer-option input {
+  margin-right: 10px;
+}
+</style>

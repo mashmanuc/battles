@@ -1,10 +1,14 @@
-from flask import Flask
+# У цьому файлі визначаються основні маршрути (views) вашого застосунку.
 
-app = Flask(__name__)
+from cread_app import app
 
 @app.route('/')
-def hello_world():
-    return 'Hello, World!'
+def index():
+    """Головна сторінка."""
+    return "Ласкаво просимо до вашого застосунку!"
 
-if __name__ == '__main__':
-    app.run(debug=True)
+# Інші маршрути можна додавати тут.
+# Наприклад:
+# @app.route('/profile')
+# def profile():
+#     return "Це сторінка профілю."
