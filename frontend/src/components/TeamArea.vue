@@ -106,6 +106,27 @@ watch(() => props.task, async (newTask) => {
 </script>
 
 <style scoped>
+/* Стилізація скролбару для Webkit-браузерів */
+.task-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.task-container::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+.task-container::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.4);
+  border-radius: 10px;
+  border: 2px solid rgba(0, 0, 0, 0);
+  background-clip: padding-box;
+}
+
+.task-container::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
 .task-image-container {
   margin-bottom: 15px;
   max-width: 100%;
@@ -132,7 +153,20 @@ watch(() => props.task, async (newTask) => {
 .team-1 .progress-fill { background: linear-gradient(45deg, #4fc3f7, #29b6f6); box-shadow: 0 0 20px rgba(79, 195, 247, 0.5); }
 .team-2 .progress-fill { background: linear-gradient(45deg, #ff7043, #ff5722); box-shadow: 0 0 20px rgba(255, 112, 67, 0.5); }
 .progress-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: bold; font-size: 1.2rem; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); z-index: 2; }
-.task-container { background: rgba(255, 255, 255, 0.15); border-radius: 15px; padding: 25px; margin: 20px 0; min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px solid rgba(255, 255, 255, 0.2); }
+.task-container {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 15px;
+  padding: 25px;
+  margin: 20px 0;
+  min-height: 200px;
+  max-height: 50vh; /* Обмежуємо максимальну висоту */
+  overflow-y: auto; /* Додаємо скрол, якщо контент не вміщається */
+  display: flex;
+  flex-direction: column;
+  /* justify-content: center; - прибираємо, щоб контент починався зверху */
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
 .task-question {
   font-size: 1.4rem;
   text-align: center;
