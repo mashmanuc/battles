@@ -12,6 +12,9 @@
 
     <div class="task-container">
       <template v-if="task">
+                        <div v-if="taskImageData" class="task-image-container">
+          <img :src="taskImageData" alt="Зображення до завдання">
+        </div>
         <div class="task-question" v-html="task.question_text.join('<br>')"></div>
         
         <div class="answer-options">
@@ -37,20 +40,23 @@
 
 <script setup>
 import { ref, reactive, watch } from 'vue';
+import { getTaskImage } from '@/services/api.js';
 
 const props = defineProps({
   teamData: { type: Object, required: true },
-  task: { type: Object, default: null }
+  task: { type: Object, default: null },
+  algeoName: { type: String, required: true }
 });
 
-const emit = defineEmits(['answer-submitted']);
+const emit = defineEmits(['answer-submitted', 'show-warning']);
 
 const selectedAnswer = ref(null);
 const feedback = reactive({ show: false, text: '', isCorrect: false });
+const taskImageData = ref(null); // Для зберігання Base64 даних зображення
 
 function submit() {
   if (selectedAnswer.value === null) {
-    alert('Будь ласка, оберіть варіант відповіді!');
+    emit('show-warning', 'Будь ласка, оберіть варіант відповіді!');
     return;
   }
   
@@ -71,14 +77,47 @@ function showFeedback(isCorrect) {
   }, 2000);
 }
 
-// Коли приходить нове завдання (змінюється prop 'task'), скидаємо обрану відповідь
-watch(() => props.task, () => {
+// Відстежуємо зміни в завданні
+watch(() => props.task, async (newTask) => {
   selectedAnswer.value = null;
-});
+  taskImageData.value = null;
+
+  if (newTask) {
+    console.log(`[Команда ${props.teamData.id}] Нове завдання:`, newTask);
+    // Якщо в новому завданні є question_images, завантажуємо перше зображення
+    if (newTask && newTask.question_images && newTask.question_images.length > 0) {
+      const imageId = newTask.question_images[0];
+      console.log(`[Команда ${props.teamData.id}] Знайдено зображення з ID: ${imageId}. Завантажую...`);
+      try {
+        const response = await getTaskImage(props.algeoName, imageId);
+        console.log(`[Команда ${props.teamData.id}] Отримано відповідь від API зображень:`, response);
+        taskImageData.value = `data:${response.contentType};base64,${response.imageData}`;
+        console.log(`[Команда ${props.teamData.id}] Сформовано Base64 рядок.`);
+      } catch (error) {
+        console.error(`[Команда ${props.teamData.id}] Помилка завантаження зображення:`, error);
+        taskImageData.value = null; // Скидаємо у разі помилки
+      }
+    } else {
+      console.log(`[Команда ${props.teamData.id}] У завданні немає зображень.`);
+    }
+  }
+}, { immediate: true }); // immediate: true, щоб спрацювало при першому завантаженні
 
 </script>
 
 <style scoped>
+.task-image-container {
+  margin-bottom: 15px;
+  max-width: 100%;
+}
+
+.task-image-container img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
 /* ... (всі стилі з попередньої версії) ... */
 .team-area { flex: 1; background: rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 30px; backdrop-filter: blur(10px); border: 2px solid rgba(255, 255, 255, 0.2); transition: all 0.3s ease; position: relative; overflow: hidden; }
 .team-area.team-1 { border-left: 5px solid #4fc3f7; box-shadow: 0 0 30px rgba(79, 195, 247, 0.3); }

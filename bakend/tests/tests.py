@@ -1,6 +1,7 @@
 # Сторонні бібліотеки
 from bson import ObjectId
 from flask import Blueprint, jsonify
+import base64
 import logging
 
 # Локальні модулі
@@ -63,4 +64,33 @@ def get_full_test(algeo_name, collection_name):
         return jsonify({'error': str(e)}), 400
     except Exception as e:
         logger.error(f"Error fetching test collection {collection_name} for {algeo_name}: {e}")
+        return jsonify({'error': 'An internal error occurred'}), 500
+
+
+@tests.route('/api/image/<string:algeo_name>/<string:image_id>')
+def get_image_data(algeo_name, image_id):
+    """Повертає дані зображення у форматі Base64."""
+    try:
+        mongo_instance = mongo_url(algeo_name)
+        
+        if not ObjectId.is_valid(image_id):
+            return jsonify({'error': 'Invalid image ID format'}), 400
+
+        image_doc = mongo_instance.db.images.find_one({'_id': ObjectId(image_id)})
+
+        if not image_doc or 'data' not in image_doc:
+            return jsonify({'error': 'Image not found'}), 404
+
+        image_binary = image_doc.get('data')
+        content_type = image_doc.get('content_type', 'image/jpeg')
+        
+        base64_image = base64.b64encode(image_binary).decode('utf-8')
+        
+        return jsonify({
+            'imageData': base64_image,
+            'contentType': content_type
+        })
+
+    except Exception as e:
+        logger.error(f"Error fetching image {image_id} for {algeo_name}: {e}")
         return jsonify({'error': 'An internal error occurred'}), 500

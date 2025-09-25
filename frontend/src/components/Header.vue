@@ -15,17 +15,18 @@ const timeInSeconds = ref(900);
 const formattedTime = computed(() => {
   const minutes = Math.floor(timeInSeconds.value / 60);
   const seconds = timeInSeconds.value % 60;
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 });
 </script>
 
 <style scoped>
-.header {
-  text-align: center;
+.app-header {
   padding: 20px;
   background: rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(10px);
+  text-align: center;
   color: white;
+  position: relative; /* Змінено зі sticky */
+  z-index: 100;
+  backdrop-filter: blur(10px);
 }
 
 .header h1 {
@@ -37,7 +38,6 @@ const formattedTime = computed(() => {
 .timer {
   font-size: 1.5rem;
   font-weight: bold;
-  color: #ffeb3b;
   margin-bottom: 10px;
 }
 

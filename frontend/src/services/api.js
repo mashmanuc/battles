@@ -28,3 +28,17 @@ export async function getFullTest(algeoName, collectionName) {
   }
   return response.json();
 }
+
+/**
+ * Отримує дані зображення у форматі Base64.
+ * @param {string} algeoName - Назва предмету.
+ * @param {string} imageId - ID зображення.
+ * @returns {Promise<{imageData: string, contentType: string}>} - Об'єкт з Base64-даними та типом контенту.
+ */
+export async function getTaskImage(algeoName, imageId) {
+  const response = await fetch(`${API_BASE_URL}/image/${algeoName}/${imageId}`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch image data');
+  }
+  return response.json();
+}

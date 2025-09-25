@@ -7,6 +7,10 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 
 // https://vite.dev/config/
 export default defineConfig({
+  server: {
+    host: true, // Дозволяє Vite слухати на всіх мережевих інтерфейсах
+    allowedHosts: ['604c5c1e9cd3.ngrok-free.app'],
+  },
   plugins: [
     vue(),
     vueJsx(),
