@@ -6,27 +6,40 @@ const API_BASE_URL = 'http://127.0.0.1:5000/api';
  * @returns {Promise<string[]>} - Масив з назвами тем.
  */
 export async function getTestThemes(algeoName) {
-  const response = await fetch(`${API_BASE_URL}/tests/${algeoName}`);
-  if (!response.ok) {
-    throw new Error('Failed to fetch test themes');
+  const url = `${API_BASE_URL}/tests/${algeoName}`;
+  console.log(`[API] Запит на getTestThemes: ${url}`);
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      console.error(`[API] Помилка відповіді від сервера: ${response.status} ${response.statusText}`);
+      throw new Error('Failed to fetch themes');
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('[API] Помилка мережевого запиту в getTestThemes:', error);
+    throw error;
   }
-  return response.json();
 }
 
 /**
- * Отримує повний тест (всі питання) для обраної теми.
- * @param {string} algeoName - Назва предмету.
- * @param {string} collectionName - Назва теми (колекції).
- * @returns {Promise<object[]>} - Масив з об'єктами питань.
+ * Отримує список тем для вказаного предмету.
+ * @param {string} algeoName - Назва предмету (наприклад, 'a7').
+ * @returns {Promise<string[]>} - Масив з назвами тем.
  */
-export async function getFullTest(algeoName, collectionName) {
-  // Кодуємо назву колекції, щоб правильно обробити пробіли та інші символи в URL
-  const encodedCollectionName = encodeURIComponent(collectionName);
-  const response = await fetch(`${API_BASE_URL}/tests/${algeoName}/${encodedCollectionName}`);
-  if (!response.ok) {
-    throw new Error('Failed to fetch the full test');
+export async function getFullTest(algeoName, themeName) {
+  const url = `${API_BASE_URL}/tests/${algeoName}/${encodeURIComponent(themeName)}`;
+  console.log(`[API] Запит на getFullTest: ${url}`);
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      console.error(`[API] Помилка відповіді від сервера: ${response.status} ${response.statusText}`);
+      throw new Error('Failed to fetch the full test');
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('[API] Помилка мережевого запиту в getFullTest:', error);
+    throw error;
   }
-  return response.json();
 }
 
 /**

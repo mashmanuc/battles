@@ -2,14 +2,9 @@
   <div class="competition-container">
     <Header />
 
-    <div class="theme-selector" v-if="themes.length > 0">
-      <label for="theme-select">Оберіть тему:</label>
-      <select id="theme-select" v-model="selectedTheme" @change="loadTest">
-        <option disabled value="">Будь ласка, оберіть тему</option>
-        <option v-for="theme in themes" :key="theme" :value="theme">
-          {{ theme }}
-        </option>
-      </select>
+            <div class="setup-controls">
+      <button @click="showSetupModal = true" class="settings-btn" title="Змінити предмет">⚙️</button>
+      <span v-if="selectedTheme">Обрана тема: <strong>{{ selectedTheme }}</strong></span>
     </div>
 
     <div class="main-content">
@@ -30,11 +25,20 @@
     />
 
     <!-- Окреме модальне вікно для Команди 2 -->
-    <Modal 
+        <Modal 
       :show="modal2State.show"
       :title="modal2State.title"
       :message="modal2State.message"
       @close="modal2State.show = false"
+    />
+
+    <GameSetupModal 
+      :show="showSetupModal" 
+      :current-subject="algeoName"
+      :themes="themes"
+      @close="showSetupModal = false" 
+      @subject-selected="handleSubjectSelection"
+      @theme-selected="handleThemeSelection"
     />
 
   </div>
@@ -45,15 +49,17 @@ import { reactive, ref, onMounted } from 'vue';
 import Header from '@/components/Header.vue';
 import TeamArea from '@/components/TeamArea.vue';
 import Modal from '@/components/Modal.vue';
+import GameSetupModal from '@/components/GameSetupModal.vue';
 import { getTestThemes, getFullTest } from '@/services/api.js';
 
 const themes = ref([]);
 const selectedTheme = ref('');
 const team1Test = ref([]); // Окремий тест для команди 1
 const team2Test = ref([]); // Окремий тест для команди 2
-const algeoName = 'a8'; // Повертаємо для тесту, бо для m6, ймовірно, немає даних
+const algeoName = ref('g8'); // Робимо реактивним
 
 const gameState = reactive({ isActive: false });
+const showSetupModal = ref(true); // Показуємо модалку при старті
 
 // Окремі стани для модальних вікон кожної команди
 const modal1State = reactive({ show: false, title: '', message: '' });
@@ -75,25 +81,57 @@ function shuffleArray(array) {
   return newArray;
 }
 
-onMounted(async () => {
+async function loadThemesForSubject(subject) {
   try {
-    themes.value = await getTestThemes(algeoName);
+    themes.value = await getTestThemes(subject);
+    selectedTheme.value = ''; // Скидаємо обрану тему
   } catch (error) {
-    console.error('Помилка завантаження тем:', error);
-    themes.value = []; // У разі помилки гарантуємо порожній масив
+    console.error(`Помилка завантаження тем для ${subject}:`, error);
+    themes.value = [];
   }
+}
+
+function handleSubjectSelection(subjectId) {
+  algeoName.value = subjectId;
+  loadThemesForSubject(subjectId);
+}
+
+function handleThemeSelection(theme) {
+  selectedTheme.value = theme;
+  loadTest(); // Завантажуємо тест одразу після вибору
+}
+
+onMounted(() => {
+  loadThemesForSubject(algeoName.value);
 });
 
 async function loadTest() {
-  if (!selectedTheme.value) return;
+  if (!selectedTheme.value) {
+    console.log('loadTest: не обрано тему, вихід.');
+    return;
+  }
+  console.log(`loadTest: Запит на завантаження тесту для предмету '${algeoName.value}' та теми '${selectedTheme.value}'`);
   try {
-    const testData = await getFullTest(algeoName, selectedTheme.value);
+    const testData = await getFullTest(algeoName.value, selectedTheme.value);
+    console.log('loadTest: Отримано дані тесту від API:', testData);
+
+    if (!testData || testData.length === 0) {
+      console.warn('loadTest: Увага! API повернув порожній або невалідний масив завдань.');
+      // Покажемо користувачу помилку
+      showModalForTeam(1, `Для теми "${selectedTheme.value}" не знайдено завдань.`, 'Помилка завантаження');
+      team1Test.value = [];
+      team2Test.value = [];
+      return;
+    }
+
     // Створюємо дві незалежні перемішані копії
     team1Test.value = shuffleArray(testData);
     team2Test.value = shuffleArray(testData);
+    console.log('loadTest: Тест успішно завантажено та перемішано.');
     resetGame();
   } catch (error) {
-    console.error('Помилка завантаження тесту:', error);
+    console.error('loadTest: Критична помилка під час завантаження тесту:', error);
+    showModalForTeam(1, `Сталася помилка під час завантаження тесту. Деталі в консолі.`, 'Помилка мережі');
   }
 }
 
@@ -165,6 +203,31 @@ function showModalForTeam(teamId, message, title = 'Повідомлення') {
 </script>
 
 <style scoped>
+.setup-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  padding: 10px 20px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.settings-btn {
+  background: none;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  color: white;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.settings-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: rotate(90deg);
+}
 .theme-selector {
   padding: 20px;
   text-align: center;

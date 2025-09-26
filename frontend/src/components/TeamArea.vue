@@ -24,7 +24,7 @@
           </div>
         </div>
 
-        <button class="submit-btn" @click="submit">Відправити</button>
+        <button class="submit-btn" @click="submit" :disabled="isAnswered">{{ isAnswered ? 'Очікуйте...' : 'Відправити' }}</button>
 
       </template>
       <template v-else>
@@ -53,6 +53,7 @@ const emit = defineEmits(['answer-submitted', 'show-warning']);
 const selectedAnswer = ref(null);
 const feedback = reactive({ show: false, text: '', isCorrect: false });
 const taskImageData = ref(null); // Для зберігання Base64 даних зображення
+const isAnswered = ref(false); // Блокуємо кнопку після відповіді
 
 function submit() {
   if (selectedAnswer.value === null) {
@@ -61,6 +62,7 @@ function submit() {
   }
   
   // Повідомляємо батька про відповідь
+  isAnswered.value = true; // Блокуємо кнопку
   emit('answer-submitted', { teamId: props.teamData.id, answer: selectedAnswer.value });
 
   // Миттєвий фідбек для користувача
@@ -81,6 +83,7 @@ function showFeedback(isCorrect) {
 watch(() => props.task, async (newTask) => {
   selectedAnswer.value = null;
   taskImageData.value = null;
+  isAnswered.value = false; // Розблоковуємо кнопку для нового завдання
 
   if (newTask) {
     console.log(`[Команда ${props.teamData.id}] Нове завдання:`, newTask);
