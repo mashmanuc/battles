@@ -5,9 +5,9 @@ import base64
 import logging
 
 # Локальні модулі
-from cread_app import mongo_url
+from mongo_config import mongo_url
 
-tests = Blueprint('tests', __name__)
+battles = Blueprint('battles', __name__)
 
 # Налаштування логера
 logger = logging.getLogger(__name__)
@@ -26,7 +26,7 @@ def mongo_to_json(data):
     return data
 
 
-@tests.route('/api/tests/<string:algeo_name>')
+@battles.route('/api/battles/<string:algeo_name>')
 def get_test_list(algeo_name):
     """Повертає список доступних тем тестів для предмету."""
     try:
@@ -43,7 +43,7 @@ def get_test_list(algeo_name):
         return jsonify({'error': 'An internal error occurred'}), 500
 
 
-@tests.route('/api/tests/<string:algeo_name>/<string:collection_name>')
+@battles.route('/api/battles/<string:algeo_name>/<string:collection_name>')
 def get_full_test(algeo_name, collection_name):
     """Повертає всі питання для обраної теми тесту."""
     try:
@@ -67,7 +67,7 @@ def get_full_test(algeo_name, collection_name):
         return jsonify({'error': 'An internal error occurred'}), 500
 
 
-@tests.route('/api/image/<string:algeo_name>/<string:image_id>')
+@battles.route('/api/image/<string:algeo_name>/<string:image_id>')
 def get_image_data(algeo_name, image_id):
     """Повертає дані зображення у форматі Base64."""
     try:

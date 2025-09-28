@@ -1,0 +1,19 @@
+{
+    // Вказує шлях до інтерпретатора Python у вашому віртуальному середовищі
+    "python.defaultInterpreterPath": "d:\\project\\JS\\mash_play\\bakend\\.venv\\Scripts\\python.exe",
+
+    // Допомагає аналізатору коду знаходити модулі з кореневої папки 'bakend'
+    "python.analysis.extraPaths": [
+        "d:\\project\\JS\\mash_play\\bakend"
+    ],
+
+    // Вимикаємо стандартний сервер, щоб уникнути конфлікту з Windsurf Pyright
+    "python.languageServer": "None",
+
+    // Вмикаємо вбудований аналізатор Windsurf Pyright
+    "windsurfPyright.disableLanguageServices": false,
+
+    // Лінтинг Pylint більше не потрібен, оскільки Pyright візьме на себе аналіз
+    "python.linting.enabled": true,
+    "python.linting.pylintEnabled": false
+}

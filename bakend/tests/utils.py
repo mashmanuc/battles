@@ -1,4 +1,4 @@
-from cread_app import mongo_url,mongo_users
+from mongo_config import mongo_url, mongo_instances
 from bson import ObjectId
 from datetime import datetime
 
@@ -29,14 +29,14 @@ def check_user_task_exists(algeo_name, collection_tema, user_name, question_numb
     return bool(result)
 
 def get_test_completion_status(user_name, algeo_name, collection_name):
-    return mongo_users.db['test_completion'].find_one({
+    return mongo_instances['users'].db['test_completion'].find_one({
         'user_name': user_name,
         'algeo_name': algeo_name,
         'collection_name': collection_name
     })
 
 def set_test_completion_status(user_name, algeo_name, collection_name, status):
-    mongo_users.db['test_completion'].update_one(
+    mongo_instances['users'].db['test_completion'].update_one(
         {
             'user_name': user_name,
             'algeo_name': algeo_name,
@@ -75,13 +75,13 @@ def calculate_12_point_score(correct_answers, total_questions):
         return 1
 
 def update_overall_test_result(user_name, collection_name, total_questions, score_12):
-    overall_result = mongo_users.db['overall_test_results'].find_one({
+    overall_result = mongo_instances['users'].db['overall_test_results'].find_one({
         'user_name': user_name,
         'collection_name': collection_name
     })
 
     if overall_result:
-        mongo_users.db['overall_test_results'].update_one(
+        mongo_instances['users'].db['overall_test_results'].update_one(
             {'_id': ObjectId(overall_result['_id'])},
             {'$set': {
                 'total_questions': total_questions,
@@ -90,7 +90,7 @@ def update_overall_test_result(user_name, collection_name, total_questions, scor
             }}
         )
     else:
-        mongo_users.db['overall_test_results'].insert_one({
+        mongo_instances['users'].db['overall_test_results'].insert_one({
             'user_name': user_name,
             'collection_name': collection_name,
             'total_questions': total_questions,

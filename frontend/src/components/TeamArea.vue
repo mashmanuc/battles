@@ -18,10 +18,20 @@
         <div class="task-question" v-html="task.question_text.join('<br>')"></div>
         
         <div class="answer-options">
-          <div v-for="(option, index) in task.answer_options" :key="index" class="answer-option">
-            <input type="radio" :id="`team${teamData.id}-opt${index}`" :name="`team${teamData.id}-answer`" :value="index" v-model="selectedAnswer">
-            <label :for="`team${teamData.id}-opt${index}`" v-html="option.text.join('')"></label>
-          </div>
+          <!-- Якщо кілька правильних відповідей - показуємо чекбокси -->
+          <template v-if="isMultipleChoice">
+            <div v-for="(option, index) in task.answer_options" :key="index" class="answer-option">
+              <input type="checkbox" :id="`team${teamData.id}-opt${index}`" :value="index" v-model="selectedAnswers">
+              <label :for="`team${teamData.id}-opt${index}`" v-html="option.text.join('')"></label>
+            </div>
+          </template>
+          <!-- Якщо одна правильна відповідь - показуємо радіокнопки -->
+          <template v-else>
+            <div v-for="(option, index) in task.answer_options" :key="index" class="answer-option">
+              <input type="radio" :id="`team${teamData.id}-opt${index}`" :name="`team${teamData.id}-answer`" :value="index" v-model="selectedAnswer">
+              <label :for="`team${teamData.id}-opt${index}`" v-html="option.text.join('')"></label>
+            </div>
+          </template>
         </div>
 
         <button class="submit-btn" @click="submit" :disabled="isAnswered">{{ isAnswered ? 'Очікуйте...' : 'Відправити' }}</button>
@@ -39,7 +49,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue';
+import { ref, reactive, watch, computed } from 'vue';
 import { getTaskImage } from '@/services/api.js';
 
 const props = defineProps({
@@ -50,23 +60,49 @@ const props = defineProps({
 
 const emit = defineEmits(['answer-submitted', 'show-warning']);
 
-const selectedAnswer = ref(null);
+const selectedAnswer = ref(null); // Для радіокнопок (одна відповідь)
+const selectedAnswers = ref([]); // Для чекбоксів (кілька відповідей)
 const feedback = reactive({ show: false, text: '', isCorrect: false });
 const taskImageData = ref(null); // Для зберігання Base64 даних зображення
 const isAnswered = ref(false); // Блокуємо кнопку після відповіді
 
+// Визначаємо, чи це завдання з кількома правильними відповідями
+const isMultipleChoice = computed(() => {
+  return props.task && props.task.correct_answer_indices && props.task.correct_answer_indices.length > 1;
+});
+
 function submit() {
-  if (selectedAnswer.value === null) {
-    emit('show-warning', 'Будь ласка, оберіть варіант відповіді!');
-    return;
+  let userAnswer;
+  let isCorrect;
+
+  if (isMultipleChoice.value) {
+    // Для завдань з кількома правильними відповідями
+    if (selectedAnswers.value.length === 0) {
+      emit('show-warning', 'Будь ласка, оберіть принаймні один варіант відповіді!');
+      return;
+    }
+    userAnswer = selectedAnswers.value.map(ans => parseInt(ans, 10)).sort();
+    const correctAnswers = [...props.task.correct_answer_indices].sort();
+    isCorrect = JSON.stringify(userAnswer) === JSON.stringify(correctAnswers);
+  } else {
+    // Для завдань з однією правильною відповіддю
+    if (selectedAnswer.value === null) {
+      emit('show-warning', 'Будь ласка, оберіть варіант відповіді!');
+      return;
+    }
+    userAnswer = parseInt(selectedAnswer.value, 10);
+    isCorrect = userAnswer === props.task.correct_answer_indices[0];
   }
   
   // Повідомляємо батька про відповідь
   isAnswered.value = true; // Блокуємо кнопку
-  emit('answer-submitted', { teamId: props.teamData.id, answer: selectedAnswer.value });
+  emit('answer-submitted', { 
+    teamId: props.teamData.id, 
+    answer: userAnswer,
+    isMultiple: isMultipleChoice.value
+  });
 
   // Миттєвий фідбек для користувача
-  const isCorrect = parseInt(selectedAnswer.value, 10) === props.task.correct_answer_indices[0];
   showFeedback(isCorrect);
 }
 
@@ -82,6 +118,7 @@ function showFeedback(isCorrect) {
 // Відстежуємо зміни в завданні
 watch(() => props.task, async (newTask) => {
   selectedAnswer.value = null;
+  selectedAnswers.value = []; // Скидаємо масив для чекбоксів
   taskImageData.value = null;
   isAnswered.value = false; // Розблоковуємо кнопку для нового завдання
 

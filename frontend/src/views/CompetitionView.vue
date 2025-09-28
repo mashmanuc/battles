@@ -169,12 +169,22 @@ function assignNewTask(teamId) {
   }
 }
 
-function handleAnswer({ teamId, answer }) {
+function handleAnswer({ teamId, answer, isMultiple }) {
   if (!gameState.isActive) return;
 
   const team = teamId === 1 ? team1 : team2;
-  const correctAnswerIndex = team.currentTask.correct_answer_indices[0];
-  const isCorrect = parseInt(answer, 10) === correctAnswerIndex;
+  let isCorrect;
+
+  if (isMultiple) {
+    // Для завдань з кількома правильними відповідями
+    const correctAnswers = [...team.currentTask.correct_answer_indices].sort();
+    const userAnswers = Array.isArray(answer) ? [...answer].sort() : [answer].sort();
+    isCorrect = JSON.stringify(userAnswers) === JSON.stringify(correctAnswers);
+  } else {
+    // Для завдань з однією правильною відповіддю
+    const correctAnswerIndex = team.currentTask.correct_answer_indices[0];
+    isCorrect = parseInt(answer, 10) === correctAnswerIndex;
+  }
 
   if (isCorrect) {
     team.score += 10;

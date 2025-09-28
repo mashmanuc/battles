@@ -24,7 +24,9 @@ socketio_config = {
         "http://mash.pp.ua",
         "https://mash100-292a040b0421.herokuapp.com",
         "http://localhost:5000",
-        "http://127.0.0.1:5000"
+        "http://127.0.0.1:5000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
     ],
     'async_mode': 'gevent',
     'ping_timeout': 10,
@@ -85,70 +87,14 @@ app.config['CKEDITOR_ENABLE_CODESNIPPET'] = True
 app.config['CKEDITOR_EXTRA_PLUGINS'] = ['image2', 'uploadimage', 'uploadwidget', 'widget', 'lineutils', 'clipboard', 'dialog', 'dialogui']
 # Ініціалізація MongoDB
 
-mongo_users = PyMongo(app, uri=app.config['MONGO_URI_USERS'])
-mongo_news = PyMongo(app, uri=app.config['MONGO_URI_NEWS'])
-
-mongo_atten = PyMongo(app, uri=app.config['MONGO_URI_USERS_ATTEN'])
-# mongo_psy = PyMongo(app, uri=app.config['MONGO_URI_PSY'])
-# mongo_ps = PyMongo(app, uri=app.config['MONGO_URI_PS'])
-
-
-my_psych=PyMongo(app, uri=app.config['MONGO_MY_PSYCH'])
-mongo_m4 = PyMongo(app, uri=app.config['MONGO_URI_M4'])
-mongo_m5 = PyMongo(app, uri=app.config['MONGO_URI_M5'])
-mongo_m6 = PyMongo(app, uri=app.config['MONGO_URI_M6'])
-
-mongo_a7 = PyMongo(app, uri=app.config['MONGO_URI_A7'])
-mongo_a8 = PyMongo(app, uri=app.config['MONGO_URI_A8'])
-mongo_a9 = PyMongo(app, uri=app.config['MONGO_URI_A9'])
-mongo_a10 = PyMongo(app, uri=app.config['MONGO_URI_A10'])
-mongo_a11 = PyMongo(app, uri=app.config['MONGO_URI_A11'])
-
-mongo_g7 = PyMongo(app, uri=app.config['MONGO_URI_G7'])
-mongo_g8 = PyMongo(app, uri=app.config['MONGO_URI_G8'])
-mongo_g9 = PyMongo(app, uri=app.config['MONGO_URI_G9'])
-mongo_g10 = PyMongo(app, uri=app.config['MONGO_URI_G10'])
-mongo_g11 = PyMongo(app, uri=app.config['MONGO_URI_G11'])
-
-
-
-def mongo_url(klass):
-    if klass == 'g9':
-        mongo = mongo_g9
-    elif klass == 'g11':
-        mongo = mongo_g11
-    elif klass == 'g10':
-        mongo = mongo_g10
-    elif klass == 'a10':
-        mongo = mongo_a10
-    elif klass == 'a11':
-        mongo = mongo_a11
-    elif klass == 'a9':
-        mongo = mongo_a9
-    elif klass == 'a8':
-        mongo = mongo_a8
-    elif klass == 'g8':
-        mongo = mongo_g8
-    elif klass == 'a7':
-        mongo = mongo_a7
-    elif klass == 'g7':
-        mongo = mongo_g7
-    elif klass == 'm4':
-        mongo = mongo_m4
-    elif klass == 'm5':
-        mongo = mongo_m5
-    elif klass == 'm6':
-        mongo = mongo_m6
-    elif klass == 'users':
-        mongo = mongo_users
-    else:
-        raise ValueError(f"Invalid klass value: {klass}")
-    return mongo
+# Ініціалізація MongoDB через окремий модуль
+from mongo_config import init_mongo_connections
+init_mongo_connections(app)
 
 # Імпортуємо маршрути (views) в кінці файлу, щоб уникнути циклічних залежностей.
 # Це реєструє всі маршрути, визначені у файлі app.py.
 # Реєструємо Blueprints
-from tests.tests import tests as tests_blueprint
-app.register_blueprint(tests_blueprint)
+from tests.tests import battles as battles_blueprint
+app.register_blueprint(battles_blueprint)
 
 import app as routes

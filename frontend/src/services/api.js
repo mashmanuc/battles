@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://127.0.0.1:5000/api';
+const API_BASE_URL = '/battles/api';
 
 /**
  * Отримує список тем для вказаного предмету.
@@ -6,7 +6,7 @@ const API_BASE_URL = 'http://127.0.0.1:5000/api';
  * @returns {Promise<string[]>} - Масив з назвами тем.
  */
 export async function getTestThemes(algeoName) {
-  const url = `${API_BASE_URL}/tests/${algeoName}`;
+  const url = `${API_BASE_URL}/${algeoName}`;
   console.log(`[API] Запит на getTestThemes: ${url}`);
   try {
     const response = await fetch(url);
@@ -27,7 +27,7 @@ export async function getTestThemes(algeoName) {
  * @returns {Promise<string[]>} - Масив з назвами тем.
  */
 export async function getFullTest(algeoName, themeName) {
-  const url = `${API_BASE_URL}/tests/${algeoName}/${encodeURIComponent(themeName)}`;
+  const url = `${API_BASE_URL}/${algeoName}/${encodeURIComponent(themeName)}`;
   console.log(`[API] Запит на getFullTest: ${url}`);
   try {
     const response = await fetch(url);
